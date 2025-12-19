@@ -181,7 +181,7 @@ public class SmsOtpRegistrationAuthenticator implements Authenticator {
     private void sendOtp(String phone, String otp, String request_id) {
         try {
             KafkaProducerProvider.getInstance()
-                    .send(new ProducerRecord<>(System.getenv().getOrDefault("KAFKA_OTP_TOPIC", "otp_registrations"),
+                    .send(new ProducerRecord<>(KafkaProducerProvider.getTopic(),
                             request_id, phone + ":" + otp));
         } catch (Exception e) {
             e.printStackTrace();

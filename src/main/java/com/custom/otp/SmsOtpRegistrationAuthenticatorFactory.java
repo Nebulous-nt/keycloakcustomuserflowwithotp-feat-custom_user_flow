@@ -64,6 +64,26 @@ public class SmsOtpRegistrationAuthenticatorFactory implements AuthenticatorFact
 
     @Override
     public void init(Config.Scope config) {
+        // Read from keycloak.conf
+        java.util.Properties props = new java.util.Properties();
+
+        String bootstrap = config.get("kafka-bootstrap-servers");
+        if (bootstrap != null)
+            props.put("bootstrap.servers", bootstrap);
+
+        String topic = config.get("kafka-otp-topic");
+        if (topic != null)
+            props.put("otp.topic", topic);
+
+        String acks = config.get("kafka-acks");
+        if (acks != null)
+            props.put("acks", acks);
+
+        String retries = config.get("kafka-retries");
+        if (retries != null)
+            props.put("retries", retries);
+
+        KafkaProducerProvider.configure(props);
     }
 
     @Override
