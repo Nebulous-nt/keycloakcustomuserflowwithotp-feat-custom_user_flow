@@ -16,6 +16,7 @@ public class SmsOtpRegistrationAuthenticator implements Authenticator {
 
     public static final String OTP_NOTE = "sms_registration_otp";
     public static final String OTP_SENT = "sms_registration_otp_sent";
+    public static final String CreatedAt = "created_at";
 
     @Override
     public void authenticate(AuthenticationFlowContext context) {
@@ -36,6 +37,7 @@ public class SmsOtpRegistrationAuthenticator implements Authenticator {
         if (!"true".equals(authSession.getAuthNote(OTP_SENT))) {
             user.addRequiredAction("unverified-user-block");
             user.setSingleAttribute("phone_verified", "false");
+            user.setSingleAttribute("last_otp_sent_timestamp", String.valueOf(System.currentTimeMillis()));
         }
 
         // CHECK IF RESUMING
@@ -62,7 +64,7 @@ public class SmsOtpRegistrationAuthenticator implements Authenticator {
 
         authSession.setAuthNote(OTP_NOTE, otp);
         authSession.setAuthNote(OTP_SENT, "true");
-        authSession.setAuthNote("created_at", String.valueOf(System.currentTimeMillis()));
+        authSession.setAuthNote(CreatedAt, String.valueOf(System.currentTimeMillis()));
 
         context.challenge(context.form().createForm("sms-otp-form.ftl"));
     }
@@ -77,21 +79,33 @@ public class SmsOtpRegistrationAuthenticator implements Authenticator {
         // 1 minute wait time
         long waitTimeMs = 60 * 1000;
 
-        // if user wants to resend otp
+        // add wait time for resend
         if (formData.containsKey("resend")) {
-            if (System.currentTimeMillis()
-                    - Long.parseLong(context.getAuthenticationSession().getAuthNote("created_at")) < waitTimeMs) {
-                context.challenge(
-                        context.form().setError("Please wait before resending").createForm("sms-otp-form.ftl"));
-                return;
+            String lastOtpTime = context.getUser().getFirstAttribute("last_otp_sent_timestamp");
+            if (lastOtpTime != null) {
+                try {
+                    long lastSent = Long.parseLong(lastOtpTime);
+                    if (System.currentTimeMillis() - lastSent < waitTimeMs) {
+                        context.challenge(
+                                context.form().setError("Please wait before resending").createForm("sms-otp-form.ftl"));
+                        return;
+                    }
+                } catch (NumberFormatException e) {
+                    // ignore invalid format, proceed to resend
+                }
             }
+
             String phone = context.getUser().getFirstAttribute("phone_number");
             String request_id = context.getAuthenticationSession().getAuthNote("request_id");
             String otp = generateOtp();
             sendOtp(phone, otp, request_id);
+
+            // Update User Attribute for persistent rate limiting
+            context.getUser().setSingleAttribute("last_otp_sent_timestamp", String.valueOf(System.currentTimeMillis()));
+
             context.getAuthenticationSession().setAuthNote(OTP_NOTE, otp);
             context.getAuthenticationSession().setAuthNote(OTP_SENT, "true");
-            context.getAuthenticationSession().setAuthNote("created_at", String.valueOf(System.currentTimeMillis()));
+            context.getAuthenticationSession().setAuthNote(CreatedAt, String.valueOf(System.currentTimeMillis()));
             context.challenge(context.form().createForm("sms-otp-form.ftl"));
             return;
         }
@@ -99,7 +113,7 @@ public class SmsOtpRegistrationAuthenticator implements Authenticator {
         String storedOtp = context.getAuthenticationSession().getAuthNote(OTP_NOTE);
 
         boolean isExpired = (System.currentTimeMillis()
-                - Long.parseLong(context.getAuthenticationSession().getAuthNote("created_at"))) > expiryTimeMs;
+                - Long.parseLong(context.getAuthenticationSession().getAuthNote(CreatedAt))) > expiryTimeMs;
 
         if (isExpired) {
             // retry if OTP expired
@@ -165,8 +179,12 @@ public class SmsOtpRegistrationAuthenticator implements Authenticator {
     }
 
     private void sendOtp(String phone, String otp, String request_id) {
-        KafkaProducerProvider.getInstance()
-                .send(new ProducerRecord<>(System.getenv().getOrDefault("KAFKA_OTP_TOPIC", "otp_registrations"),
-                        request_id, phone + ":" + otp));
+        try {
+            KafkaProducerProvider.getInstance()
+                    .send(new ProducerRecord<>(System.getenv().getOrDefault("KAFKA_OTP_TOPIC", "otp_registrations"),
+                            request_id, phone + ":" + otp));
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 }
