@@ -62,11 +62,16 @@ Designed for high-volume registration systems.
 ### Prerequisites
 
 - Java 17 or 21  
-- Maven 3.6+  
+- Maven 3.8+  
 - Keycloak 26.x (standalone distribution)  
 - Kafka (local or remote cluster)  
 - Docker (optional, for Kafka setup)
-
+### Verify installations:
+```
+java -version
+mvn -version
+git --version
+```
 ---
 
 ### Keycloak Standalone Setup
@@ -76,12 +81,6 @@ Designed for high-volume registration systems.
 ```bash
 unzip keycloak-26.4.6.zip
 cd keycloak-26.4.6
-```
-
-#### Verify Java
-
-```bash
-java -version
 ```
 
 #### Configure Keycloak
@@ -101,7 +100,7 @@ Use standard `key=value` properties for database, hostname, etc.
 #### Clone the repository
 
 ```bash
-git clone <your-gitlab-repo-url>
+git clone https://gitlab.niyatconsultancy.com/cms/keycloakcustomuserflowwithotp.git
 cd <project-directory>
 ```
 
@@ -110,6 +109,14 @@ cd <project-directory>
 ```bash
 mvn clean package
 ```
+After Maven run from the project root:
+it will generate a JAR file in:
+```bash
+target/
+└── keycloakcustomuserflowwithotp-<version>.jar
+
+```
+
 
 #### Deploy to Keycloak
 
@@ -124,7 +131,8 @@ bin/kc.sh build
 bin/kc.sh start
 ```
 
-*(Use `kc.bat` on Windows)*
+*(Use `bin\kc.bat start`  or bin/kc.bat start-dev for development mode
+on Windows)*
 
 ---
 
@@ -170,12 +178,14 @@ bin/kc.sh start
 - Rename it (e.g. **SMS Registration with OTP**)
 - Add executions in **this exact order**:
 
-| Order | Component Name                        | Type | Requirement |
-|------:|--------------------------------------|------|-------------|
-| 1     | Registration Page                    | Form | REQUIRED    |
-| 2     | Afro SMS OTP (FormAction)             | Step | REQUIRED    |
-| 3     | Registration User Creation            | Step | REQUIRED    |
-| 4     | SMS OTP (Registration Authenticator)  | Step | REQUIRED    |
+| Order | Component Name                  | Type | Requirement | Notes                                           |
+|------:|--------------------------------|------|-------------|-------------------------------------------------|
+| 1     | Registration Page              | Form | REQUIRED    | The default registration form.                  |
+| 2     | Afro SMS OTP (FormAction)      | Step | REQUIRED    | Crucial: Must be BEFORE "User Creation".        |
+| 3     | Registration User Creation     | Step | REQUIRED    | Creates the user in DB.                         |
+| 4     | SMS OTP (Registration)         | Step | REQUIRED    | Sends the OTP & Adds Blocker.                   |
+
+
 
 ⚠️ **Order matters** — the FormAction must run before user creation.
 
@@ -262,12 +272,6 @@ Contributions are welcome:
 - Submit a merge request
 - Follow guidelines in `CONTRIBUTING.md`
 
-
-## Getting started
-
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
 
 ## Add your files
 
