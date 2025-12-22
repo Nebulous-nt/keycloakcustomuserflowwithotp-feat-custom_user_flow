@@ -12,14 +12,16 @@ import java.util.List;
 
 public class SmsOtpRegistrationFormActionFactory implements FormActionFactory {
 
+    public static final String PROVIDER_ID = "phonenumber-verification-form";
+
     @Override
     public String getId() {
-        return SmsOtpRegistrationFormAction.PROVIDER_ID;
+        return PROVIDER_ID;
     }
 
     @Override
     public String getDisplayType() {
-        return "Afro SMS OTP (FormAction)";
+        return "Phone Number Verification Form";
     }
 
     @Override

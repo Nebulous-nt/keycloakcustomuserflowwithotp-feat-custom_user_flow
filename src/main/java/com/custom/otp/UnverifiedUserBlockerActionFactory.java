@@ -8,14 +8,15 @@ import org.keycloak.models.KeycloakSessionFactory;
 
 public class UnverifiedUserBlockerActionFactory implements RequiredActionFactory {
 
+    public static final String PROVIDER_ID = "verify-phone-number";
     @Override
     public String getId() {
-        return UnverifiedUserBlockerAction.PROVIDER_ID;
+        return PROVIDER_ID;
     }
 
     @Override
     public String getDisplayText() {
-        return "Block Unverified User";
+        return "Verify Phone Number";
     }
 
     @Override

@@ -6,9 +6,6 @@ import org.keycloak.models.UserModel;
 import org.keycloak.models.utils.FormMessage;
 
 public class UnverifiedUserBlockerAction implements RequiredActionProvider {
-
-    public static final String PROVIDER_ID = "unverified-user-block";
-
     @Override
     public void evaluateTriggers(RequiredActionContext context) {
         // It is explicitly added by the Authenticator during registration.

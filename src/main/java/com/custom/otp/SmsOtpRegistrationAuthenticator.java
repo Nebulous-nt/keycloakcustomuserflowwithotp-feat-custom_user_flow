@@ -35,7 +35,7 @@ public class SmsOtpRegistrationAuthenticator implements Authenticator {
 
         // block them from accessing the page if they didnt complete OTP verification
         if (!"true".equals(authSession.getAuthNote(OTP_SENT))) {
-            user.addRequiredAction("unverified-user-block");
+            user.addRequiredAction("verify-phone-number");
             user.setSingleAttribute("phone_verified", "false");
             user.setSingleAttribute("last_otp_sent_timestamp", String.valueOf(System.currentTimeMillis()));
         }
@@ -146,7 +146,7 @@ public class SmsOtpRegistrationAuthenticator implements Authenticator {
             user.setSingleAttribute("phone_verified", "true");
 
             // remove login restrictions
-            user.removeRequiredAction("unverified-user-block");
+            user.removeRequiredAction("verify-phone-number");
         }
 
         context.getAuthenticationSession().removeAuthNote(OTP_NOTE);

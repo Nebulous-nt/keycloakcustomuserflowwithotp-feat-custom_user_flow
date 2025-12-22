@@ -15,9 +15,6 @@ import org.keycloak.models.utils.FormMessage;
 import java.util.List;
 
 public class SmsOtpRegistrationFormAction implements FormAction {
-
-    public static final String PROVIDER_ID = "afro-sms-registration";
-
     @Override
     public void buildPage(FormContext context, LoginFormsProvider form) {
         // No execution needed for page build

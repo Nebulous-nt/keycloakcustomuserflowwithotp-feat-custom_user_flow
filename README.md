@@ -171,7 +171,7 @@ on Windows)*
 
 - Authentication → **Required Actions**
 - Click **Register**
-- Select **Block Unverified User**
+- Select **Verify Phone Number**
 - Ensure it is **Enabled**
 
 ---
@@ -186,7 +186,7 @@ on Windows)*
 | Order | Component Name                  | Type | Requirement | Notes                                           |
 |------:|--------------------------------|------|-------------|-------------------------------------------------|
 | 1     | Registration Page              | Form | REQUIRED    | The default registration form.                  |
-| 2     | Afro SMS OTP (FormAction)      | Step | REQUIRED    | Crucial: Must be BEFORE "User Creation".        |
+| 2     | Phone Number Verification Form | Step | REQUIRED    | Crucial: Must be BEFORE "User Creation".        |
 | 3     | Registration User Creation     | Step | REQUIRED    | Creates the user in DB.                         |
 | 4     | SMS OTP (Registration)         | Step | REQUIRED    | Sends the OTP & Adds Blocker.                   |
 
@@ -249,7 +249,7 @@ kafka-console-consumer.bat ^
 4. **Authenticator**
    - Generates OTP  
    - Sends OTP to Kafka  
-   - Adds *Unverified User Blocker* action  
+   - Adds *Verify Phone Number* action  
    - Displays custom OTP form (`sms-otp-form.ftl`)  
 5. User submits OTP  
 6. OTP validated → blocker removed → registration completes  
