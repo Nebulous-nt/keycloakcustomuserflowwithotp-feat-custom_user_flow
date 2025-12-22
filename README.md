@@ -91,8 +91,13 @@ Edit the official configuration file:
 conf/keycloak.conf
 ```
 
-Use standard `key=value` properties for database, hostname, etc.
-
+Insert those `key=value` properties for Custom OTP SPI Configuration:
+```
+spi-authenticator-sms-registration-otp-kafka-bootstrap-servers=localhost:9092
+spi-authenticator-sms-registration-otp-kafka-otp-topic=otp_registrations
+spi-authenticator-sms-registration-otp-kafka-acks=all
+spi-authenticator-sms-registration-otp-kafka-retries=3
+```
 ---
 
 ### Build and Deploy
@@ -113,7 +118,7 @@ After Maven run from the project root:
 it will generate a JAR file in:
 ```bash
 target/
-└── keycloakcustomuserflowwithotp-<version>.jar
+└── keycloak_sms_otp.jar
 
 ```
 
