@@ -19,12 +19,12 @@ build-provider:
   image: maven:3.9.9-eclipse-temurin-17
   script:
     - mvn $MAVEN_CLI_OPTS clean package -DskipTests
-    - mkdir -p $PROVIDERS_DIR
-    - cp target/*.jar $PROVIDERS_DIR/
+    - mkdir -p docker/keycloak/providers
+    - cp target/*.jar docker/keycloak/providers/
   artifacts:
     name: "keycloak-sms-otp-${CI_COMMIT_SHORT_SHA}"
     paths:
-      - /home/deployer/keycloak/providers/*.jar
+      - docker/keycloak/providers/*.jar
     expire_in: 30 days
   rules:
     - if: $CI_COMMIT_BRANCH == "dev"
@@ -47,7 +47,7 @@ deploy-keycloak:
     - chmod 644 ~/.ssh/known_hosts
 
   script:
-    - rsync -av /home/deployer/keycloak/providers/ $DEV_USER@$DEV_SERVER_IP:$PROVIDERS_DIR
+    - rsync -av docker/keycloak/providers/ $DEV_USER@$DEV_SERVER_IP:$PROVIDERS_DIR
     - ssh $DEV_USER@$DEV_SERVER_IP "
         cd /home/deployer/keycloak &&
         docker-compose restart keycloak
