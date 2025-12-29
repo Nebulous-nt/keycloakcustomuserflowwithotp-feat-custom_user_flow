@@ -47,8 +47,8 @@ deploy-keycloak:
     - chmod 644 ~/.ssh/known_hosts
 
   script:
-    - rsync -av docker/keycloak/providers/ $DEV_USER@$DEV_SERVER_IP:$PROVIDERS_DIR
-    - ssh $DEV_USER@$DEV_SERVER_IP "
+    - rsync -av docker/keycloak/providers/ $DEV_SERVER_USER@$DEV_SERVER_IP:$PROVIDERS_DIR
+    - ssh $DEV_SERVER_USER@$DEV_SERVER_IP "
         cd /home/deployer/keycloak &&
         docker-compose restart keycloak
       "
