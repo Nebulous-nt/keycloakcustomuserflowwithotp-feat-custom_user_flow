@@ -98,6 +98,40 @@ spi-authenticator-sms-registration-otp-kafka-otp-topic=otp_registrations
 spi-authenticator-sms-registration-otp-kafka-acks=all
 spi-authenticator-sms-registration-otp-kafka-retries=3
 ```
+
+### Keycloak Docker Compose Setup
+
+For a containerized setup with PostgreSQL and Kafka, use Docker Compose.
+
+#### Create .env file
+
+Create a `.env` file in the project root with the following variables:
+
+```
+KC_BOOTSTRAP_ADMIN_USERNAME= admin
+KC_BOOTSTRAP_ADMIN_PASSWORD= admin
+KC_DB= postgres
+KC_DB_URL= jdbc:postgresql://postgres:5432/keycloak
+KC_DB_USERNAME= keycloak
+KC_DB_PASSWORD= password
+
+KAFKA_BOOTSTRAP_SERVERS= kafka:29092
+KAFKA_OTP_TOPIC= otp_registrations
+KAFKA_ACKS= all
+KAFKA_RETRIES= 3
+KAFKA_REQUEST_TIMEOUT_MS= 30000
+```
+
+#### Run Docker Compose
+
+To start the services:
+
+```bash
+docker compose up
+```
+
+This will start Keycloak on port 8080, PostgreSQL, and Kafka. Proceed with the Keycloak Admin Configuration as described below.
+```
 ---
 
 ### Build and Deploy
