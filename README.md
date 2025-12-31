@@ -129,8 +129,8 @@ To start the services:
 ```bash
 docker compose up
 ```
-
 This will start Keycloak on port 8080, PostgreSQL, and Kafka. Proceed with the Keycloak Admin Configuration as described below.
+
 ---
 
 ### Build and Deploy
