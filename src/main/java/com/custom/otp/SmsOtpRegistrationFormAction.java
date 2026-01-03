@@ -25,12 +25,12 @@ public class SmsOtpRegistrationFormAction implements FormAction {
         MultivaluedMap<String, String> formData = context.getHttpRequest().getDecodedFormParameters();
         String email = formData.getFirst(UserModel.EMAIL);
         String username = formData.getFirst(UserModel.USERNAME);
-        String phone = formData.getFirst("phone_number");
+        String phone = formData.getFirst("PhoneNumber");
 
         if (phone == null || phone.isBlank()) {
             context.error(Errors.INVALID_REGISTRATION);
             context.validationError(formData, List.of(
-                    new FormMessage("phone_number", "Phone number required")));
+                    new FormMessage("PhoneNumber", "Phone number required")));
             return;
         }
 
@@ -61,10 +61,10 @@ public class SmsOtpRegistrationFormAction implements FormAction {
     @Override
     public void success(FormContext context) {
         var formData = context.getHttpRequest().getDecodedFormParameters();
-        String phone = formData.getFirst("phone_number");
+        String phone = formData.getFirst("PhoneNumber");
 
         if (context.getUser() != null && phone != null) {
-            context.getUser().setSingleAttribute("phone_number", phone);
+            context.getUser().setSingleAttribute("PhoneNumber", phone);
         }
     }
 

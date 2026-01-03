@@ -47,7 +47,7 @@ public class SmsOtpRegistrationAuthenticator implements Authenticator {
         }
 
         // SEND OTP
-        String phone = user.getFirstAttribute("phone_number");
+        String phone = user.getFirstAttribute("PhoneNumber");
         if (phone == null || phone.isBlank()) {
             context.failure(AuthenticationFlowError.INVALID_USER);
             return;
@@ -95,7 +95,7 @@ public class SmsOtpRegistrationAuthenticator implements Authenticator {
                 }
             }
 
-            String phone = context.getUser().getFirstAttribute("phone_number");
+            String phone = context.getUser().getFirstAttribute("PhoneNumber");
             String request_id = context.getAuthenticationSession().getAuthNote("request_id");
             String otp = generateOtp();
             sendOtp(phone, otp, request_id);

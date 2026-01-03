@@ -155,7 +155,7 @@ on Windows)*
 
 - Realm Settings → **User Profile**
 - Create attribute:
-  - **Name**: `phone_Number`
+  - **Name**: `PhoneNumber`
   - **Display name**: Phone Number
   - **Required**: ON
   - **Required for**: Users and admins
@@ -217,7 +217,7 @@ otp_registrations
 - Embedded in the Keycloak provider
 - Sends:
   ```json
-  { "phone_number": "...", "otp_code": "..." }
+  { "PhoneNumber": "...", "otp_code": "..." }
   ```
 
 #### Consumer
