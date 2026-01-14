@@ -237,7 +237,7 @@ Navigate to:
 ###### Company Name
 - **Attribute name**: `companyName`
 - **Display name**: Company Name
-- **Required**: ✅ ON
+- **Required**: ❌ OFF
 - **Required for**: Company account type only
 
 This attribute is shown only when the **Company** account type is selected.
