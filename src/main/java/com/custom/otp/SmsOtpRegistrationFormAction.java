@@ -15,6 +15,9 @@ import org.keycloak.models.utils.FormMessage;
 import java.util.List;
 
 public class SmsOtpRegistrationFormAction implements FormAction {
+
+    private static final String PHONE_ATTR = "PhoneNumber";
+
     @Override
     public void buildPage(FormContext context, LoginFormsProvider form) {
         // No execution needed for page build
@@ -34,9 +37,37 @@ public class SmsOtpRegistrationFormAction implements FormAction {
             return;
         }
 
+        phone = normalizePhone(phone);
+
         // delete unverified users, to prevent email already exists when registering
         KeycloakSession session = context.getSession();
         RealmModel realm = context.getRealm();
+
+        var usersWithPhone = session.users()
+        .searchForUserByUserAttributeStream(
+                realm,
+                "PhoneNumber",
+                phone
+        )
+        .toList();
+
+        if (!usersWithPhone.isEmpty()) {
+            for (UserModel u : usersWithPhone) {
+                String verified = u.getFirstAttribute("phone_verified");
+
+                if ("true".equals(verified)) {
+                    context.error(Errors.INVALID_REGISTRATION);
+                    context.validationError(formData, List.of(
+                            new FormMessage(PHONE_ATTR, "Phone number already in use")
+                    ));
+                    return;
+                }
+
+                session.users().removeUser(realm, u);
+            }
+
+        }
+
         UserModel existingUser = null;
 
         if (email != null && !email.isBlank()) {
@@ -84,5 +115,9 @@ public class SmsOtpRegistrationFormAction implements FormAction {
 
     @Override
     public void close() {
+    }
+
+    private String normalizePhone(String phone) {
+        return phone.trim().replaceAll("\\s+", "");
     }
 }
