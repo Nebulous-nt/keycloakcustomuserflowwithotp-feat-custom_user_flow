@@ -13,6 +13,7 @@ This project extends Keycloak’s authentication SPI to enforce OTP verification
 - [Getting Started](#getting-started)
   - [Prerequisites](#prerequisites)
   - [Keycloak Standalone Setup](#keycloak-standalone-setup)
+  - [Keycloak Docker Compose Setup](#Keycloak-Docker-Compose-Setup)
   - [Build and Deploy](#build-and-deploy)
   - [Keycloak Admin Configuration](#keycloak-admin-configuration)
   - [Kafka Setup](#kafka-setup)
@@ -183,24 +184,76 @@ on Windows)*
 - Save changes
 
 ---
+### Keycloak Admin Configuration
 
-#### 2. Configure Phone Number Attribute
+#### 1. Enable User Registration
 
-- Realm Settings → **User Profile**
-- Create attribute:
-  - **Name**: `PhoneNumber`
-  - **Display name**: Phone Number
-  - **Required**: ON
-  - **Required for**: Users and admins
-- Add validation (regex recommended)
-- Add annotation:
-  ```text
-  kc.input.type = tel
-  ```
+- Realm Settings → **Login**
+- Enable **User registration**
+- Save changes
 
 ---
 
-#### 3. Register Required Action
+#### 2. Configure Login Theme
+
+- Realm Settings → **Themes**
+- Set:
+  - **Login theme**: `wanza`
+- Click **Save**
+
+This ensures the custom FreeMarker templates (including the SMS OTP form) are rendered using the `wanza` theme.
+
+#### 3. Configure User Profile Attributes
+
+Keycloak uses the **User Profile** feature to control registration fields and account-type–specific attributes.
+
+Navigate to:
+
+**Realm Settings → User Profile**
+
+##### Account Types
+
+- **Personal** and **Company** account types are configured using account-type logic.
+
+##### Required Attributes (Personal & Company)
+
+###### Phone Number
+- **Attribute name**: `PhoneNumber`
+- **Display name**: Phone Number
+- **Required**: ✅ ON
+- **Required for**: Personal, Company
+- **Validation**: Regex recommended(E.164 format)
+- **Annotation**:
+  ```text
+  kc.input.type = tel
+
+###### Email
+- **Attribute name**: `email`
+- **Required**: ✅ ON
+- **Required for**: Personal, Company
+
+##### Optional Attributes (All Account Types)
+
+###### First Name
+- **Attribute name**: `firstName`
+- **Required**: ❌ OFF
+
+###### Last Name
+- **Attribute name**: `lastName`
+- **Required**: ❌ OFF
+
+##### Company-Specific Attribute
+
+###### Company Name
+- **Attribute name**: `companyName`
+- **Display name**: Company Name
+- **Required**: ✅ ON
+- **Required for**: Company account type only
+
+This attribute is shown only when the **Company** account type is selected.
+
+---
+#### 4. Register Required Action
 
 - Authentication → **Required Actions**
 - Click **Register**
@@ -209,7 +262,7 @@ on Windows)*
 
 ---
 
-#### 4. Configure Registration Flow
+#### 5. Configure Registration Flow
 
 - Authentication → **Flows**
 - Copy the built-in **Registration** flow
@@ -224,12 +277,11 @@ on Windows)*
 | 4     | SMS OTP (Registration)         | Step | REQUIRED    | Sends the OTP & Adds Blocker.                   |
 
 
-
 ⚠️ **Order matters** — the FormAction must run before user creation.
 
 ---
 
-#### 5. Bind the Flow
+#### 6. Bind the Flow
 
 - Authentication → **Bindings**
 - Set **Registration Flow** to your custom flow
@@ -272,23 +324,57 @@ kafka-console-consumer.bat ^
 
 ---
 
-## How the Flow Works
+## How the Flow Works (Account-Type Aware)
 
-1. User starts registration  
-2. **FormAction**
-   - Detects and deletes stale unverified users  
+1. **User Starts Registration**
+   - User selects an **Account Type**:
+     - **Personal**
+     - **Company**
+   - Registration form dynamically adapts:
+     - **Personal**: Username, Phone Number, Email
+     - **Company**: Username, Phone Number, Email, Company Name
+   - `firstName` and `lastName` are optional.
+
+2. **FormAction – Pre-User-Creation Cleanup**
+   - The **Phone Number Verification (FormAction)** executes **before user creation**.
+   - It checks if a user already exists with:
+     - The same email or username
+     - `phone_verified = false`
+   - If such a user exists:
+     - The stale user is **deleted**
+     - Registration is allowed to continue cleanly.
+
 3. **User Creation**
-   - User created with `phone_verified = false`  
-4. **Authenticator**
-   - Generates OTP  
-   - Sends OTP to Kafka  
-   - Adds *Verify Phone Number* action  
-   - Displays custom OTP form (`sms-otp-form.ftl`)  
-5. User submits OTP  
-6. OTP validated → blocker removed → registration completes  
+   - Keycloak creates the user with:
+     - `phone_verified = false`
+     - Account-type–specific attributes:
+       - `companyName` (Company accounts only)
+   - The user is persisted in the database but **not yet trusted**.
 
-If the user abandons the flow:
-- Login is blocked until re-registration
+4. **Authenticator – OTP Generation & Enforcement**
+   - **SMS OTP (Registration Authenticator)** is triggered.
+   - Actions performed:
+     - Generates a one-time password (OTP)
+     - Publishes `{ PhoneNumber, otp_code }` to Kafka
+     - Adds the **Unverified User Blocker** required action
+     - Redirects the user to the custom OTP form  
+       (`sms-otp-form.ftl`, rendered via the `wanza` login theme)
+
+5. **OTP Submission & Validation**
+   - User enters the OTP received via SMS.
+   - On successful validation:
+     - `phone_verified` is set to `true`
+     - The **Unverified User Blocker** action is removed
+     - Registration completes successfully.
+
+6. **Abandoned Registration Protection**
+   - If the user abandons registration before OTP verification:
+     - The account remains unverified.
+   - On any future login attempt:
+     - **Unverified User Blocker (RequiredAction)** triggers
+     - Access is denied with:
+       > *“Registration incomplete. Please register again.”*
+   - User must restart registration to proceed.
 
 ---
 
