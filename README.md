@@ -173,15 +173,6 @@ bin/kc.sh start
 *(Use `bin\kc.bat start`  or bin/kc.bat start-dev for development mode
 on Windows)*
 
----
-
-### Keycloak Admin Configuration
-
-#### 1. Enable User Registration
-
-- Realm Settings → **Login**
-- Enable **User registration**
-- Save changes
 
 ---
 ### Keycloak Admin Configuration
@@ -192,7 +183,6 @@ on Windows)*
 - Enable **User registration**
 - Save changes
 
----
 
 #### 2. Configure Login Theme
 
